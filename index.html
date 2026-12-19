@@ -1,155 +1,129 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CircuitAI - Arduino Circuit Generator</title>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CircuitAI 2.0 - Arduino Circuit Generator</title>
 <style>
-body{font-family:Arial,sans-serif;background:#0f172a;color:white;margin:0;padding:20px}
-.box{max-width:800px;margin:auto}
-h1{text-align:center;color:#38bdf8}
+body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:20px}
+.box{max-width:800px;margin:auto}h1{text-align:center;color:#38bdf8}
 p{text-align:center;color:#cbd5e1}
-input{width:100%;padding:15px;border-radius:10px;border:none;font-size:16px;box-sizing:border-box}
-button{width:100%;padding:15px;margin-top:10px;background:#38bdf8;border:none;border-radius:10px;font-size:18px;font-weight:bold;cursor:pointer}
+input{width:100%;padding:15px;border-radius:10px;border:0;font-size:16px;box-sizing:border-box}
+button{width:100%;padding:15px;margin-top:10px;background:#38bdf8;border:0;border-radius:10px;font-size:18px;font-weight:bold}
 .card{background:#1e293b;padding:20px;border-radius:12px;margin-top:20px;white-space:pre-wrap;line-height:1.6}
-.examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
-.examples button{width:auto;padding:8px 12px;font-size:14px;background:#334155;color:white}
-</style>
-</head>
-<body>
-<div class="box">
-<h1>⚡ CircuitAI</h1>
-<p>AI Powered Arduino Circuit Generator</p>
-<input id="prompt" placeholder="Example: LED blink, Ultrasonic sensor, Servo motor">
-<button onclick="generate()">Generate Circuit</button>
-<div class="examples">
-<button onclick="setPrompt('LED blink')">LED Blink</button>
-<button onclick="setPrompt('Ultrasonic sensor')">Ultrasonic</button>
-<button onclick="setPrompt('Servo motor')">Servo</button>
-<button onclick="setPrompt('DHT11 temperature')">DHT11</button>
-<button onclick="setPrompt('Push button LED')">Button LED</button>
+.ex{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.ex button{width:auto;padding:8px 12px;font-size:14px;background:#334155;color:#fff}
+</style></head><body><div class="box">
+<h1>⚡ CircuitAI 2.0</h1><p>AI Powered Arduino Circuit Generator</p>
+<input id="q" placeholder="Example: Bluetooth car, Line follower, LED blink">
+<button onclick="gen()">Generate Circuit</button>
+<div class="ex">
+<button onclick="setQ('Bluetooth car')">Bluetooth Car</button>
+<button onclick="setQ('Line follower')">Line Follower</button>
+<button onclick="setQ('Obstacle avoiding car')">Obstacle Car</button>
+<button onclick="setQ('Ultrasonic sensor')">Ultrasonic</button>
+<button onclick="setQ('Servo motor')">Servo</button>
+<button onclick="setQ('LED blink')">LED Blink</button>
 </div>
-<div id="result" class="card">Your circuit will appear here...</div>
-</div>
+<div id="r" class="card">Your circuit will appear here...</div></div>
 <script>
-function setPrompt(t){document.getElementById('prompt').value=t;generate();}
-function generate(){
-let q=document.getElementById('prompt').value.toLowerCase();
-let r=document.getElementById('result');
-if(q.includes('ultrasonic')||q.includes('distance')){
-r.textContent=`📦 Components:
-- Arduino Uno
-- HC-SR04 Ultrasonic Sensor
-- Jumper Wires
+function setQ(t){document.getElementById('q').value=t;gen()}
+function gen(){
+let q=document.getElementById('q').value.toLowerCase(),r=document.getElementById('r');
+if(q.includes('bluetooth')||q.includes('hc-05')||q.includes('hc05')){
+r.textContent=`🚗 BLUETOOTH CAR
+📦 Components:
+- Arduino Uno, L298N Motor Driver
+- HC-05 Bluetooth Module
+- 2x DC Gear Motors, Wheels, Chassis
+- 7.4V / 9V Battery
 
 🔌 Connections:
-VCC -> 5V
-GND -> GND
-Trig -> Pin 9
-Echo -> Pin 10
+L298N IN1->5, IN2->6, IN3->9, IN4->10
+L298N OUT1/OUT2 -> Left Motor
+L298N OUT3/OUT4 -> Right Motor
+HC-05 TX -> Arduino RX (0)
+HC-05 RX -> Arduino TX (1) via divider
+HC-05 VCC->5V, GND->GND
+Battery + -> L298N 12V, Battery - -> GND
 
-💻 Arduino Code:
-void setup(){
-  Serial.begin(9600);
-  pinMode(9,OUTPUT);
-  pinMode(10,INPUT);
+💻 Code:
+char c;
+void setup(){Serial.begin(9600);
+pinMode(5,OUTPUT);pinMode(6,OUTPUT);
+pinMode(9,OUTPUT);pinMode(10,OUTPUT);}
+void loop(){if(Serial.available()){c=Serial.read();
+if(c=='F'){digitalWrite(5,1);digitalWrite(6,0);digitalWrite(9,1);digitalWrite(10,0);}
+if(c=='B'){digitalWrite(5,0);digitalWrite(6,1);digitalWrite(9,0);digitalWrite(10,1);}
+if(c=='L'){digitalWrite(5,0);digitalWrite(6,1);digitalWrite(9,1);digitalWrite(10,0);}
+if(c=='R'){digitalWrite(5,1);digitalWrite(6,0);digitalWrite(9,0);digitalWrite(10,1);}
+if(c=='S'){digitalWrite(5,0);digitalWrite(6,0);digitalWrite(9,0);digitalWrite(10,0);}}}`;
 }
+else if(q.includes('line')){
+r.textContent=`🤖 LINE FOLLOWER
+📦 Arduino Uno, L298N, 2x IR Sensor, 2x DC Motor
+🔌 IR Left->2, IR Right->3
+L298N IN1->5 IN2->6 IN3->9 IN4->10
+💻 Code:
+void setup(){pinMode(2,INPUT);pinMode(3,INPUT);
+pinMode(5,OUTPUT);pinMode(6,OUTPUT);pinMode(9,OUTPUT);pinMode(10,OUTPUT);}
 void loop(){
-  digitalWrite(9,LOW); delayMicroseconds(2);
-  digitalWrite(9,HIGH); delayMicroseconds(10);
-  digitalWrite(9,LOW);
-  long d=pulseIn(10,HIGH);
-  Serial.println(d*0.034/2);
-  delay(500);
-}`;
+int l=digitalRead(2),r=digitalRead(3);
+digitalWrite(5,!l);digitalWrite(6,0);
+digitalWrite(9,!r);digitalWrite(10,0);}`;
+}
+else if(q.includes('obstacle')){
+r.textContent=`🚙 OBSTACLE AVOIDING CAR
+📦 Arduino Uno, L298N, HC-SR04, Servo, 2x DC Motor
+🔌 Trig->12 Echo->11 Servo->3
+L298N IN1->5 IN2->6 IN3->9 IN4->10
+💻 Distance 20cm-il kuranjal car stop cheythu thiriyum.
+Full code venam enkil Servo + Ultrasonic combine cheyyuka.`;
+}
+else if(q.includes('ultrasonic')||q.includes('distance')){
+r.textContent=`📏 ULTRASONIC
+📦 Arduino Uno, HC-SR04
+🔌 VCC->5V GND->GND Trig->9 Echo->10
+💻 Code:
+void setup(){Serial.begin(9600);pinMode(9,OUTPUT);pinMode(10,INPUT);}
+void loop(){digitalWrite(9,0);delayMicroseconds(2);
+digitalWrite(9,1);delayMicroseconds(10);digitalWrite(9,0);
+Serial.println(pulseIn(10,1)*0.034/2);delay(500);}`;
 }
 else if(q.includes('servo')){
-r.textContent=`📦 Components:
-- Arduino Uno
-- Servo Motor SG90
-- Jumper Wires
-
-🔌 Connections:
-Red -> 5V
-Brown -> GND
-Orange -> Pin 9
-
-💻 Arduino Code:
+r.textContent=`🦾 SERVO MOTOR
+📦 Arduino Uno, Servo SG90
+🔌 Red->5V Brown->GND Orange->9
+💻 Code:
 #include <Servo.h>
-Servo s;
-void setup(){ s.attach(9); }
-void loop(){
-  s.write(0); delay(1000);
-  s.write(90); delay(1000);
-  s.write(180); delay(1000);
-}`;
+Servo s;void setup(){s.attach(9);}
+void loop(){s.write(0);delay(1000);s.write(90);delay(1000);s.write(180);delay(1000);}`;
 }
 else if(q.includes('dht')||q.includes('temperature')){
-r.textContent=`📦 Components:
-- Arduino Uno
-- DHT11 Sensor
-- Jumper Wires
-
-🔌 Connections:
-VCC -> 5V
-GND -> GND
-DATA -> Pin 2
-
-💻 Arduino Code:
+r.textContent=`🌡️ DHT11
+📦 Arduino Uno, DHT11
+🔌 VCC->5V GND->GND DATA->2
+💻 Code:
 #include <DHT.h>
 DHT dht(2,DHT11);
-void setup(){ Serial.begin(9600); dht.begin(); }
-void loop(){
-  Serial.print("Temp: ");
-  Serial.print(dht.readTemperature());
-  Serial.print(" Humidity: ");
-  Serial.println(dht.readHumidity());
-  delay(2000);
-}`;
+void setup(){Serial.begin(9600);dht.begin();}
+void loop(){Serial.println(dht.readTemperature());delay(2000);}`;
 }
 else if(q.includes('button')){
-r.textContent=`📦 Components:
-- Arduino Uno
-- Push Button
-- LED + 220 ohm Resistor
-
-🔌 Connections:
-Button -> Pin 2 and GND
-LED Anode -> Pin 13 via resistor
-LED Cathode -> GND
-
-💻 Arduino Code:
-void setup(){
-  pinMode(2,INPUT_PULLUP);
-  pinMode(13,OUTPUT);
-}
-void loop(){
-  digitalWrite(13, digitalRead(2)==LOW);
-}`;
+r.textContent=`🔘 BUTTON LED
+📦 Arduino, Push Button, LED, 220 ohm
+🔌 Button->2, LED->13
+💻 Code:
+void setup(){pinMode(2,INPUT_PULLUP);pinMode(13,OUTPUT);}
+void loop(){digitalWrite(13,digitalRead(2)==LOW);}`;
 }
 else{
-r.textContent=`📦 Components:
-- Arduino Uno
-- LED
-- 220 ohm Resistor
-- Jumper Wires
+r.textContent=`💡 LED BLINK
+📦 Arduino Uno, LED, 220 ohm Resistor
+🔌 LED + ->13 via resistor, LED - ->GND
+💻 Code:
+void setup(){pinMode(13,OUTPUT);}
+void loop(){digitalWrite(13,1);delay(1000);digitalWrite(13,0);delay(1000);}
 
-🔌 Connections:
-LED Anode (+) -> Pin 13 via resistor
-LED Cathode (-) -> GND
-
-💻 Arduino Code:
-void setup(){
-  pinMode(13,OUTPUT);
-}
-void loop(){
-  digitalWrite(13,HIGH);
-  delay(1000);
-  digitalWrite(13,LOW);
-  delay(1000);
-}`;
+⚠️ Nee type cheythath kittiyilla enkil vere peru try cheyyu: Bluetooth car, Line follower, Servo`;
 }
 }
-</script>
-</body>
-</html>
+</script></body></html>
