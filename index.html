@@ -4,90 +4,78 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CircuitAI 2.0</title>
 <style>
-*{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#0f172a;color:white;padding:16px}
-h1{color:#38bdf8;margin:0}
-p,li{color:#cbd5e1}
-input{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;margin:12px 0}
-.card{background:#1e293b;padding:16px;border-radius:16px;margin:12px 0;word-wrap:break-word}
+h1{color:#38bdf8}
+input{width:100%;padding:14px;border-radius:12px;border:0;font-size:16px}
+.card{background:#1e293b;padding:16px;border-radius:16px;margin:12px 0}
 .badge{background:#0369a1;padding:4px 10px;border-radius:20px;font-size:12px}
-pre{background:#020617;padding:12px;border-radius:10px;white-space:pre-wrap;word-wrap:break-word;color:#86efac;font-size:13px}
-button{width:100%;background:#0284c7;color:white;border:0;padding:16px;border-radius:12px;font-size:17px;margin:16px 0}
-ul{padding-left:20px}
-b{color:white}
+pre{background:#020617;padding:12px;border-radius:10px;white-space:pre-wrap;color:#86efac}
+button{width:100%;background:#0284c7;color:white;border:0;padding:16px;border-radius:12px;font-size:17px}
+p,li{color:#cbd5e1}
 </style>
 </head>
 <body>
-<h1>⚡ CircuitAI 2.0</h1>
+<h1>CircuitAI 2.0</h1>
 <p>10,000 Different Electronics Projects</p>
-<input id="s" placeholder="Search Robot, Sensor, Solar, Alarm..." oninput="limit=50;show()">
+<input id="s" placeholder="Search Robot, Sensor, Solar..." oninput="limit=50;show()">
 <div id="list"></div>
 <button id="more" onclick="limit+=50;show()">Show More</button>
 <script>
-let a=["Smart","Automatic","Wireless","Solar","Digital","Voice Controlled","Bluetooth","WiFi","Remote","Portable","Mini","Advanced","Intelligent","Eco","Safety","Home","School","Farm","Car","Health"];
-let b=["Door Lock","Water Tank","Street Light","Fan","Plant Watering","Fire Alarm","Rain Alert","Gas Leak Detector","Motion Light","Dustbin","Parking System","Traffic Light","Heart Rate Monitor","Temperature Display","Humidity Monitor","Soil Moisture Tester","Obstacle Robot","Line Follower","Voice Assistant","Security Camera","Battery Charger","Power Saver","Air Quality Monitor","Flood Alert","Earthquake Alarm","Fingerprint Lock","RFID Attendance","Smart Mirror","Weather Station","Speed Detector","Distance Meter","Color Sorter","Gesture Controller","Clap Switch","Touch Switch","Light Dimmer","Motor Controller","Water Purifier","Aquarium Feeder","Pet Feeder","Baby Monitor","Blind Stick","Wheelchair Controller","Elevator System","Washing Machine Timer","Microwave Timer","Digital Clock","Stopwatch","Calculator","Quiz Buzzer"];
-let c=["System","Device","Controller","Monitor","Detector","Assistant","Kit","Project","Unit","Machine"];
-let boards=["Arduino Uno","Arduino Nano","ESP32","ESP8266","555 Timer","Raspberry Pi Pico","ATmega328","NodeMCU"];
-let sensors=["LDR Light Sensor","DHT11 Temperature Sensor","PIR Motion Sensor","Ultrasonic Sensor HC-SR04","Soil Moisture Sensor","MQ2 Gas Sensor","Rain Sensor","IR Sensor","Flame Sensor","Water Level Sensor"];
-let outputs=["5V Relay Module","Servo Motor SG90","DC Motor","Water Pump","LED Strip","Solenoid Lock","Fan Motor","Heater","Bulb Holder","Speaker"];
-let projects=[],limit=50,n=1;
-for(let x of a)for(let y of b)for(let z of c){
+var a=["Smart","Automatic","Wireless","Solar","Digital","Bluetooth","WiFi","Remote","Portable","Mini","Advanced","Eco","Safety","Home","School","Farm","Car","Health","Voice","Intelligent"];
+var b=["Door Lock","Water Tank","Street Light","Fan","Plant Watering","Fire Alarm","Rain Alert","Gas Detector","Motion Light","Dustbin","Parking","Traffic Light","Heart Monitor","Temperature Display","Humidity Monitor","Soil Tester","Obstacle Robot","Line Follower","Security Camera","Battery Charger","Power Saver","Air Monitor","Flood Alert","Fingerprint Lock","RFID Attendance","Weather Station","Speed Detector","Distance Meter","Color Sorter","Clap Switch","Touch Switch","Light Dimmer","Motor Controller","Water Purifier","Pet Feeder","Baby Monitor","Blind Stick","Elevator","Digital Clock","Stopwatch","Calculator","Quiz Buzzer","Smart Mirror","Gesture Controller","Aquarium Feeder","Wheelchair","Washing Timer","Earthquake Alarm","Voice Assistant","Home Automation"];
+var c=["System","Device","Controller","Monitor","Detector","Assistant","Kit","Project","Unit","Machine"];
+var boards=["Arduino Uno","Arduino Nano","ESP32","ESP8266","NodeMCU","Raspberry Pi Pico"];
+var sensors=["LDR Sensor","DHT11 Sensor","PIR Sensor","Ultrasonic Sensor","Soil Sensor","MQ2 Gas Sensor","Rain Sensor","IR Sensor","Flame Sensor","Water Sensor"];
+var outs=["Relay Module","Servo Motor","DC Motor","Water Pump","LED Strip","Solenoid Lock","Fan Motor","Speaker","Bulb","Heater"];
+var projects=[],limit=50,n=1;
+for(var i=0;i<a.length;i++)for(var j=0;j<b.length;j++)for(var k=0;k<c.length;k++){
 if(n>10000)break;
-let board=boards[n%boards.length],sensor=sensors[n%sensors.length],out=outputs[n%outputs.length];
-projects.push({id:n,name:x+" "+y+" "+z,board:board,sensor:sensor,out:out,level:n%3==0?"Hard":n%2==0?"Medium":"Easy",
-parts:[board+" Board - 1",sensor+" - 1",out+" - 1","16x2 LCD Display - 1","LED Red - 1, LED Green - 1","Buzzer 5V - 1","Resistor 220 ohm - 2, 10k ohm - 1","Transistor BC547 - 1","Diode 1N4007 - 1","Capacitor 100uF - 1","Push Button Switch - 1","Potentiometer 10k - 1","Breadboard - 1","Jumper Wires - 30","9V Battery - 1","Battery Clip - 1","USB Cable - 1","Cardboard Box - 1"],
-conn:[
-"<b>Power:</b> Battery + (Red) → "+board+" VIN, Battery - (Black) → GND",
-"<b>Breadboard:</b> "+board+" 5V → Breadboard + line, GND → Breadboard - line",
-"<b>"+sensor+":</b> VCC → 5V, GND → GND, OUT / Signal → A0",
-"<b>Red LED:</b> Long leg (+) → 220 ohm resistor → Pin 13, Short leg (-) → GND",
-"<b>Green LED:</b> Long leg (+) → 220 ohm resistor → Pin 10, Short leg (-) → GND",
-"<b>Buzzer:</b> + leg → Pin 12, - leg → GND",
-"<b>"+out+":</b> VCC → 5V, GND → GND, IN / Signal → Pin 11",
-"<b>LCD Display:</b> VSS → GND, VDD → 5V, V0 → Potentiometer middle pin, RS → Pin 7, E → Pin 6, D4 → Pin 5, D5 → Pin 4, D6 → Pin 3, D7 → Pin 2, A → 5V, K → GND",
-"<b>Potentiometer:</b> Left pin → 5V, Middle pin → LCD V0, Right pin → GND",
-"<b>Push Button:</b> One side → Pin 8, Other side → GND, 10k resistor from Pin 8 → 5V",
-"<b>Transistor BC547:</b> Base → 10k resistor → Pin 11, Collector → Buzzer - / Motor -, Emitter → GND",
-"<b>Diode 1N4007:</b> Across motor/relay, Silver side → 5V, Other side → GND side",
-"<b>Capacitor 100uF:</b> + leg → 5V, - leg → GND",
-"<b>Check:</b> All GND wires must join together. Do not connect 5V directly to GND."
-]});
+projects.push({id:n,name:a[i]+" "+b[j]+" "+c[k],board:boards[n%6],sensor:sensors[n%10],out:outs[n%10]});
 n++;
 }
-function code(p){
-return `// ${p.name}
-// Board: ${p.board}
-int sensorPin=A0, ledPin=13, greenPin=10;
-int buzzerPin=12, relayPin=11, buttonPin=8;
-int value=0;
-void setup(){
- pinMode(ledPin,OUTPUT); pinMode(greenPin,OUTPUT);
- pinMode(buzzerPin,OUTPUT); pinMode(relayPin,OUTPUT);
- pinMode(buttonPin,INPUT); pinMode(sensorPin,INPUT);
- Serial.begin(9600);
- Serial.println("${p.name} Started");
-}
-void loop(){
- value=analogRead(sensorPin);
- Serial.print("Sensor Value: "); Serial.println(value);
- if(value>500 || digitalRead(buttonPin)==LOW){
-  digitalWrite(ledPin,HIGH); digitalWrite(greenPin,LOW);
-  digitalWrite(buzzerPin,HIGH); digitalWrite(relayPin,HIGH);
- }else{
-  digitalWrite(ledPin,LOW); digitalWrite(greenPin,HIGH);
-  digitalWrite(buzzerPin,LOW); digitalWrite(relayPin,LOW);
- }
- delay(1000);
-}`;
-}
 function show(){
-let q=document.getElementById('s').value.toLowerCase();
-let all=projects.filter(p=>(p.name+p.board).toLowerCase().includes(q));
-let f=all.slice(0,limit);
-document.getElementById('list').innerHTML=f.map(p=>`
-<div class="card">
-<span class="badge">${p.level}</span> <span class="badge">${p.board}</span>
-<h3>${p.id}. ${p.name}</h3>
-<p><b>Full Components:</b></p>
-<ul>${p.parts.map(x=>`<li>${x}</li>`).join('')}</ul>
-<p><b>Full Connection
+var q=document.getElementById("s").value.toLowerCase();
+var all=projects.filter(function(p){return (p.name+p.board).toLowerCase().indexOf(q)>-1});
+var f=all.slice(0,limit);
+var h="";
+for(var t=0;t<f.length;t++){
+var p=f[t];
+h+="<div class='card'>";
+h+="<span class='badge'>"+p.board+"</span>";
+h+="<h3>"+p.id+". "+p.name+"</h3>";
+h+="<p><b>Full Components:</b></p><ul>";
+h+="<li>"+p.board+" Board - 1</li>";
+h+="<li>"+p.sensor+" - 1</li>";
+h+="<li>"+p.out+" - 1</li>";
+h+="<li>16x2 LCD Display - 1</li><li>Red LED - 1, Green LED - 1</li>";
+h+="<li>Buzzer 5V - 1</li><li>Resistor 220 ohm - 2, 10k ohm - 1</li>";
+h+="<li>Transistor BC547 - 1</li><li>Diode 1N4007 - 1</li>";
+h+="<li>Capacitor 100uF - 1</li><li>Push Button - 1</li>";
+h+="<li>Potentiometer 10k - 1</li><li>Breadboard - 1</li>";
+h+="<li>Jumper Wires - 30</li><li>9V Battery - 1</li>";
+h+="<li>Battery Clip - 1</li><li>USB Cable - 1</li><li>Cardboard Box - 1</li></ul>";
+h+="<p><b>Full Connection:</b></p><ul>";
+h+="<li>Power: Battery Plus to "+p.board+" VIN, Battery Minus to GND</li>";
+h+="<li>Breadboard: 5V to Plus line, GND to Minus line</li>";
+h+="<li>"+p.sensor+": VCC to 5V, GND to GND, OUT to A0</li>";
+h+="<li>Red LED: Long leg to 220 ohm resistor to Pin 13, Short leg to GND</li>";
+h+="<li>Green LED: Long leg to 220 ohm resistor to Pin 10, Short leg to GND</li>";
+h+="<li>Buzzer: Plus leg to Pin 12, Minus leg to GND</li>";
+h+="<li>"+p.out+": VCC to 5V, GND to GND, Signal to Pin 11</li>";
+h+="<li>LCD: VSS to GND, VDD to 5V, RS to Pin 7, E to Pin 6, D4 to Pin 5, D5 to Pin 4, D6 to Pin 3, D7 to Pin 2</li>";
+h+="<li>Potentiometer: Left to 5V, Middle to LCD V0, Right to GND</li>";
+h+="<li>Push Button: One side to Pin 8, Other side to GND</li>";
+h+="<li>Transistor: Base to 10k resistor to Pin 11, Emitter to GND</li>";
+h+="<li>Capacitor: Plus leg to 5V, Minus leg to GND</li>";
+h+="<li>All GND wires join together</li></ul>";
+h+="<p><b>Working:</b> "+p.sensor+" sends value to A0. If value high, Red LED, Buzzer and "+p.out+" turn ON.</p>";
+h+="<pre>// "+p.name+"\nint sensor=A0,led=13,buzzer=12,relay=11;\nvoid setup(){\n pinMode(led,OUTPUT);\n pinMode(buzzer,OUTPUT);\n pinMode(relay,OUTPUT);\n Serial.begin(9600);\n}\nvoid loop(){\n int v=analogRead(sensor);\n Serial.println(v);\n if(v>500){\n  digitalWrite(led,HIGH);\n  digitalWrite(buzzer,HIGH);\n  digitalWrite(relay,HIGH);\n }else{\n  digitalWrite(led,LOW);\n  digitalWrite(buzzer,LOW);\n  digitalWrite(relay,LOW);\n }\n delay(1000);\n}</pre>";
+h+="</div>";
+}
+document.getElementById("list").innerHTML=h;
+document.getElementById("more").innerText="Show More ("+f.length+" / "+all.length+")";
+}
+show();
+</script>
+</body>
+</html>
